@@ -118,7 +118,7 @@ public final class SkinPicker {
 		screens.onClose(TYPE, player -> OPEN.remove(player.getUUID()));
 
 		CommandRegistrationCallback.EVENT.register((dispatcher, registry, environment) -> commands(dispatcher));
-		PandoricalApi.actionMenus().suggestButton(ActionMenuApi.Button.runs("minecraft:player_head", "Skin", "skin"));
+		PandoricalApi.actionMenus().suggestButton(ActionMenuApi.Button.runs("minecraft:leather_chestplate", "Skin", "skin"));
 		PandoricalApi.commandHelp().describe("/skin", "Pick the skin you wear, from the server's or any account's.");
 		PandoricalApi.commandHelp().describe("/skin wear <name>", "Wear the skin of that name: a file on the server, or the account's.");
 		PandoricalApi.commandHelp().describe("/skin link <url>", "Wear the skin PNG at that link, kept as your upload.");
