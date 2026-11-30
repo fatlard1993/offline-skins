@@ -69,6 +69,9 @@ public final class SkinPicker {
 	private static final int CELLS_FACE = 16;
 	/** How long typing must pause before a search goes online. */
 	private static final long SETTLE_MS = 450;
+	/** The page line while a search is out, a step every {@link #SPIN_MS}. */
+	private static final String[] SPINNER = {"Searching", "Searching.", "Searching..", "Searching..."};
+	private static final long SPIN_MS = 300;
 
 	/**
 	 * A tile: the name shown, its face, what clicking it wears, and the tooltip's words. A face is
@@ -88,6 +91,8 @@ public final class SkinPicker {
 		List<Entry> found = List.of();
 		String foundFor = "";
 		boolean searching;
+		/** Which of {@link #SPINNER} the page line shows while searching. */
+		int frame;
 		/** Counts keystrokes, so a search started by an older one is dropped when it settles. */
 		volatile int typed;
 
@@ -388,8 +393,8 @@ public final class SkinPicker {
 
 		boolean link = SkinConfig.playerUploads() && SkinUploads.looksLikeLink(open.query);
 		state.put("page", Map.of(ComponentType.PROP_TEXT, found.isEmpty()
-			? (link ? "" : open.searching ? "Searching…" : open.library.entries().isEmpty() && open.query.isBlank() ? "No skins yet" : "Nothing found")
-			: (open.page + 1) + " of " + pages));
+			? (link ? "" : open.searching ? SPINNER[open.frame] : open.library.entries().isEmpty() && open.query.isBlank() ? "No skins yet" : "Nothing found")
+			: open.searching ? SPINNER[open.frame] : (open.page + 1) + " of " + pages));
 		state.put("prev", Map.of(ComponentType.PROP_ENABLED, String.valueOf(open.page > 0)));
 		state.put("next", Map.of(ComponentType.PROP_ENABLED, String.valueOf(open.page + 1 < pages)));
 
@@ -438,6 +443,7 @@ public final class SkinPicker {
 
 		MinecraftServer server = player.level().getServer();
 		Set<String> looks = open.library.looks();
+		spin(player, open, typed, server);
 		SETTLE.schedule(() -> {
 			if (open.typed != typed) return;
 			OnlineSkins.SEARCH.execute(() -> {
@@ -457,6 +463,20 @@ public final class SkinPicker {
 				});
 			});
 		}, SETTLE_MS, java.util.concurrent.TimeUnit.MILLISECONDS);
+	}
+
+	/**
+	 * Steps the dots after "Searching" while this keystroke's search is out, so a grid already
+	 * showing the server's own skins still says more may come. Stops once it lands or is overtaken.
+	 */
+	private static void spin(ServerPlayer player, Open open, int typed, MinecraftServer server) {
+		SETTLE.schedule(() -> server.execute(() -> {
+			if (openFor(player) != open || open.typed != typed || !open.searching) return;
+			open.frame = (open.frame + 1) % SPINNER.length;
+			PandoricalApi.screens().update(player, open.screenId,
+				List.of(new ComponentUpdateBuilder("page").prop(ComponentType.PROP_TEXT, SPINNER[open.frame]).build()));
+			spin(player, open, typed, server);
+		}), SPIN_MS, java.util.concurrent.TimeUnit.MILLISECONDS);
 	}
 
 	/**

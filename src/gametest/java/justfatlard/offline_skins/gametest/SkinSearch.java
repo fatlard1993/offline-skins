@@ -31,7 +31,9 @@ public final class SkinSearch implements FabricClientGameTest {
 			session.command("/skin");
 			session.waitTicks(20);
 			context.getInput().typeChars("knight");
-			session.waitTicks(200);
+			session.waitTicks(12);
+			context.takeScreenshot("skin-search-searching");
+			session.waitTicks(188);
 			context.takeScreenshot("skin-search-knight");
 			context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_ESCAPE);
 			session.waitTicks(5);
