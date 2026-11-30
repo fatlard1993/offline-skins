@@ -3,6 +3,11 @@
     "Gives offline-mode players a face: a PNG on the server named after them, or the skin their name really owns, fetched from Mojang."
   ],
   "versions": {
+    "1.0.7": [
+      "Skin wears a leather chestplate: a head on a button means pick somebody.",
+      "The skin picker searches every word typed, in any order, online as on the server.",
+      "The skin picker's page line steps through Searching... while a search is online."
+    ],
     "1.0.6": [
       "Old 64x32 skins are converted to 64x64, as the game converts them.",
       "Players bring a skin of their own by a link, kept as their upload beside their own.",
