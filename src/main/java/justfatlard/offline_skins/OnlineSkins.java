@@ -28,12 +28,13 @@ import java.util.concurrent.Executors;
 import java.util.regex.Pattern;
 
 /**
- * Skins found by a word, from MineSkin's public gallery, and worn from Mojang's texture server.
+ * Skins found by the words typed, from MineSkin's public gallery, and worn from Mojang's texture
+ * server.
  *
  * <p>MineSkin is a service that signs skins for plugins, so most of what it holds is unnamed or
- * named by a plugin; only skins a person named are shown, and only those whose name holds the
- * word. Its own filter puts its matches first and pads the page with anything, which is why the
- * names are checked again here.
+ * named by a plugin; only skins a person named are shown, and only those whose name holds every
+ * word. Its filter takes one whole word, not part of one, puts its matches first and pads the page
+ * with anything, which is why the names are checked again here.
  *
  * <p>Every skin there is served from {@code textures.minecraft.net} under its texture hash, which
  * is what a pick of one keeps.
@@ -103,24 +104,53 @@ public final class OnlineSkins {
 	}
 
 	/**
-	 * The skins whose name holds this word, one of each look, none the server already has under
-	 * {@code known}. On the search thread.
+	 * The skins whose name holds every word typed, one of each look, none the server already has
+	 * under {@code known}. On the search thread.
 	 */
 	public static List<Result> search(String query, Set<String> known) {
-		String word = query.trim().toLowerCase(Locale.ROOT);
-		if (word.length() < LEAST_QUERY) return List.of();
+		List<String> words = SearchWords.of(query);
+		List<String> asked = SearchWords.online(words, LEAST_QUERY);
+		if (asked.isEmpty()) return List.of();
 
-		Searched searched = SEARCHES.get(word);
+		String key = String.join(" ", words);
+		Searched searched = SEARCHES.get(key);
 		if (searched == null || System.currentTimeMillis() - searched.at() > KEEP_SEARCH_MS) {
-			searched = new Searched(fetch(word), System.currentTimeMillis());
-			SEARCHES.put(word, searched);
+			searched = new Searched(fetch(words, asked), System.currentTimeMillis());
+			SEARCHES.put(key, searched);
 		}
 		List<Result> fresh = new ArrayList<>();
 		for (Result result : searched.results()) if (!known.contains(result.key())) fresh.add(result);
 		return fresh;
 	}
 
-	private static List<Result> fetch(String word) {
+	/**
+	 * Each word asked of the gallery side by side, as its filter takes one whole word; a name is
+	 * kept when it holds every word typed, short ones included.
+	 */
+	private static List<Result> fetch(List<String> words, List<String> asked) {
+		List<CompletableFuture<Map<String, String>>> lookups = new ArrayList<>();
+		for (String word : asked) lookups.add(CompletableFuture.supplyAsync(() -> named(word), SEARCH_DOWNLOADS));
+		Map<String, String> named = new LinkedHashMap<>();
+		for (CompletableFuture<Map<String, String>> lookup : lookups) {
+			lookup.join().forEach((texture, name) -> {
+				if (named.size() < MOST_RESULTS && SearchWords.matches(name, words)) named.putIfAbsent(texture, name);
+			});
+		}
+
+		// Downloaded side by side: one at a time, a full page would take seconds.
+		List<CompletableFuture<Result>> pending = new ArrayList<>();
+		named.forEach((texture, name) -> pending.add(CompletableFuture.supplyAsync(() -> result(texture, name), SEARCH_DOWNLOADS)));
+		List<Result> results = new ArrayList<>();
+		Set<String> looks = new HashSet<>();
+		for (CompletableFuture<Result> future : pending) {
+			Result result = future.join();
+			if (result != null && looks.add(result.key()) && results.size() < MOST_RESULTS) results.add(result);
+		}
+		return List.copyOf(results);
+	}
+
+	/** The gallery's named skins whose name holds this one word, by texture hash. */
+	private static Map<String, String> named(String word) {
 		Map<String, String> named = new LinkedHashMap<>();
 		String after = null;
 		try {
@@ -150,17 +180,7 @@ public final class OnlineSkins {
 		} catch (Exception e) {
 			Main.LOGGER.warn("Could not search MineSkin for '{}': {}", word, e.getMessage());
 		}
-
-		// Downloaded side by side: one at a time, a full page would take seconds.
-		List<CompletableFuture<Result>> pending = new ArrayList<>();
-		named.forEach((texture, name) -> pending.add(CompletableFuture.supplyAsync(() -> result(texture, name), SEARCH_DOWNLOADS)));
-		List<Result> results = new ArrayList<>();
-		Set<String> looks = new HashSet<>();
-		for (CompletableFuture<Result> future : pending) {
-			Result result = future.join();
-			if (result != null && looks.add(result.key()) && results.size() < MOST_RESULTS) results.add(result);
-		}
-		return List.copyOf(results);
+		return named;
 	}
 
 	private static final ExecutorService SEARCH_DOWNLOADS = Executors.newFixedThreadPool(6, runnable -> {

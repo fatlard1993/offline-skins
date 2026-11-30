@@ -429,9 +429,10 @@ public final class SkinPicker {
 	 */
 	private static void searchOnline(ServerPlayer player, Open open) {
 		int typed = ++open.typed;
-		String word = open.query.trim().toLowerCase(Locale.ROOT);
-		boolean wanted = SkinConfig.onlineSearch() && word.length() >= OnlineSkins.LEAST_QUERY
-			&& !SkinUploads.looksLikeLink(word) && !word.equals(open.foundFor);
+		List<String> words = SearchWords.of(open.query);
+		String key = String.join(" ", words);
+		boolean wanted = SkinConfig.onlineSearch() && !SearchWords.online(words, OnlineSkins.LEAST_QUERY).isEmpty()
+			&& !SkinUploads.looksLikeLink(open.query.trim()) && !key.equals(open.foundFor);
 		open.searching = wanted;
 		if (!wanted) return;
 
@@ -441,7 +442,7 @@ public final class SkinPicker {
 			if (open.typed != typed) return;
 			OnlineSkins.SEARCH.execute(() -> {
 				if (open.typed != typed) return;
-				List<OnlineSkins.Result> results = OnlineSkins.search(word, looks);
+				List<OnlineSkins.Result> results = OnlineSkins.search(key, looks);
 				server.execute(() -> {
 					if (openFor(player) != open || open.typed != typed) return;
 					List<Entry> found = new ArrayList<>();
@@ -450,7 +451,7 @@ public final class SkinPicker {
 							"Wear " + result.name() + ", found online"));
 					}
 					open.found = List.copyOf(found);
-					open.foundFor = word;
+					open.foundFor = key;
 					open.searching = false;
 					refresh(player, open);
 				});
@@ -459,21 +460,20 @@ public final class SkinPicker {
 	}
 
 	/**
-	 * The skins whose name holds what was typed, those starting with it ahead, and after the
-	 * server's own, those found online for it.
+	 * The skins whose name holds every word typed, those starting with the first ahead, and after
+	 * the server's own, those found online for it.
 	 */
 	private static List<Entry> matches(Open open) {
-		String query = open.query.trim().toLowerCase(Locale.ROOT);
-		if (query.isEmpty()) return open.library.entries();
+		List<String> words = SearchWords.of(open.query);
+		if (words.isEmpty()) return open.library.entries();
 		List<Entry> ahead = new ArrayList<>();
 		List<Entry> rest = new ArrayList<>();
 		for (Entry entry : open.library.entries()) {
-			String name = entry.name().toLowerCase(Locale.ROOT);
-			if (name.startsWith(query)) ahead.add(entry);
-			else if (name.contains(query)) rest.add(entry);
+			if (!SearchWords.matches(entry.name(), words)) continue;
+			(SearchWords.leads(entry.name(), words) ? ahead : rest).add(entry);
 		}
 		ahead.addAll(rest);
-		if (query.equals(open.foundFor)) ahead.addAll(open.found);
+		if (String.join(" ", words).equals(open.foundFor)) ahead.addAll(open.found);
 		return ahead;
 	}
 

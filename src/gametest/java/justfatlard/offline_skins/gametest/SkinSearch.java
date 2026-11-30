@@ -1,8 +1,11 @@
 package justfatlard.offline_skins.gametest;
 
 import java.nio.file.Files;
+import java.util.List;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
 import justfatlard.offline_skins.Main;
+import justfatlard.offline_skins.OnlineSkins;
 import justfatlard.offline_skins.SkinChoices;
 import justfatlard.offline_skins.SkinConfig;
 import justfatlard.pandorical.gametest.Smoke;
@@ -10,7 +13,8 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 
 /**
- * A word typed into the picker finds skins online, and one found there is worn and kept.
+ * A word typed into the picker finds skins online, and one found there is worn and kept; two
+ * words find only names holding both.
  *
  * <p>Full runs only: it goes to MineSkin and to Mojang's texture server, and a smoke run should
  * not fail because somebody else's server is down.
@@ -44,6 +48,13 @@ public final class SkinSearch implements FabricClientGameTest {
 			if (!Files.isRegularFile(SkinConfig.onlineDir().resolve(KNIGHT + ".png"))
 				&& !Files.isRegularFile(SkinConfig.onlineDir().resolve(KNIGHT + ".slim.png"))) {
 				throw new AssertionError("the skin worn was not kept on disk");
+			}
+
+			List<OnlineSkins.Result> both = OnlineSkins.search("blue dragon", Set.of());
+			if (both.isEmpty()) throw new AssertionError("two words found nothing online");
+			for (OnlineSkins.Result result : both) {
+				String name = result.name().toLowerCase(java.util.Locale.ROOT);
+				if (!name.contains("blue") || !name.contains("dragon")) throw new AssertionError(result.name() + " lacks a word");
 			}
 
 			session.command("/skin reset");
