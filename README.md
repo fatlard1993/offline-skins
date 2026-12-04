@@ -57,7 +57,7 @@ A word typed in the picker is looked up in [MineSkin](https://mineskin.org)'s pu
 
 A skin is shown once however many times it was uploaded, and not at all when the server already has it: skins are compared by how they look, not by their file. Searches are remembered for ten minutes and their skins for longer, so typing the same word again asks nobody.
 
-A found skin's face is sent to the player searching and nobody else, and goes when the picker closes. It needs Pandorical 15.25 or later on the client; an older one shows the name on a blank tile. A skin worn from a search is kept in `<skins_directory>-online` under its texture hash, so it survives restarts and dresses the player's head.
+A found skin's face is sent to the player searching and nobody else, and goes when the picker closes. A client whose Pandorical is too old to draw a face from a picture shows the name on a blank tile instead. A skin worn from a search is kept in `<skins_directory>-online` under its texture hash, so it survives restarts and dresses the player's head.
 
 ## Bringing Your Own Skin
 
