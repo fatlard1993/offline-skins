@@ -6,6 +6,8 @@ import java.nio.file.Path;
 import java.util.Locale;
 import java.util.Properties;
 import net.fabricmc.loader.api.FabricLoader;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Where skins come from, and whether to go looking when there is no file.
@@ -15,6 +17,7 @@ import net.fabricmc.loader.api.FabricLoader;
  * something they should have to find in a readme.
  */
 public final class SkinConfig {
+	private static final Logger LOGGER = LoggerFactory.getLogger(Main.MOD_ID);
 	private static final String FILE = "offline-skins.properties";
 
 	private static final String DEFAULTS = """
@@ -185,7 +188,7 @@ public final class SkinConfig {
 			java.nio.file.Files.createDirectories(path.getParent());
 			java.nio.file.Files.write(path, lines);
 		} catch (java.io.IOException e) {
-			System.err.println("[offline-skins] Could not write config: " + e);
+			LOGGER.warn("Could not write config", e);
 		}
 	}
 
