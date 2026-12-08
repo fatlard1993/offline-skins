@@ -1,7 +1,7 @@
 package justfatlard.offline_skins;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.StringArgument;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -143,19 +143,19 @@ public final class SkinPicker {
 				return 1;
 			})
 			.then(Commands.literal("wear")
-				.then(Commands.argument("name", StringArgumentType.word())
+				.then(Commands.argument("name", StringArgument.word())
 					.executes(context -> {
 						ServerPlayer player = context.getSource().getPlayerOrException();
-						String name = StringArgumentType.getString(context, "name");
+						String name = StringArgument.getString(context, "name");
 						if (allowed(player)) switchTo(player, name, ok -> say(player, ok
 							? "You are wearing " + name + "'s skin" : "No skin found for " + name));
 						return 1;
 					})))
 			.then(Commands.literal("link")
-				.then(Commands.argument("url", StringArgumentType.greedyString())
+				.then(Commands.argument("url", StringArgument.greedyString())
 					.executes(context -> {
 						ServerPlayer player = context.getSource().getPlayerOrException();
-						if (uploadsAllowed(player)) wearLink(player, StringArgumentType.getString(context, "url"),
+						if (uploadsAllowed(player)) wearLink(player, StringArgument.getString(context, "url"),
 							refused -> say(player, refused != null ? refused
 								: "You are wearing your upload. /skin reset goes back to your own"));
 						return 1;
