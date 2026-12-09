@@ -3,6 +3,9 @@
     "Gives offline-mode players a face: a PNG on the server named after them, or the skin their name really owns, fetched from Mojang."
   ],
   "versions": {
+    "1.0.10": [
+      "Runs on Minecraft 26.4, and builds against Fabric API 0.169.2 and Loader 0.20.1, the suite's pin."
+    ],
     "1.0.9": [
       "Builds against Fabric API 0.168.0 and Loader 0.20.1, the suite's pin."
     ],
