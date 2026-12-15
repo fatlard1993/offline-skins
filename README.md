@@ -100,6 +100,10 @@ A file is deliberately ahead of every cache: a cached face is what somebody once
 
 The log records each dressing and where the skin came from: `file`, `cache`, `mojang`, `upload` or `online`.
 
+### Mods that do the same job
+
+SkinRestorer sets skins on the server too, with its own `/skin`. Each is listed as a conflict in this mod's manifest, so the loader says so at startup.
+
 ### Development
 
 Installing is in [DEVELOPMENT.md](DEVELOPMENT.md).

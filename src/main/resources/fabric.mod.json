@@ -25,6 +25,9 @@
     "java": ">=25",
     "pandorical": ">=15.22.2"
   },
+  "conflicts": {
+    "skinrestorer": "*"
+  },
   "custom": {
     "modmenu": {
       "links": {
