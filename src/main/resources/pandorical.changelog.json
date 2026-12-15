@@ -6,13 +6,9 @@
   "group": "Together",
   "versions": {
     "1.0.10": [
-      "Runs on Minecraft 26.4, and builds against Fabric API 0.169.2 and Loader 0.20.1, the suite's pin."
-    ],
-    "1.0.9": [
-      "Builds against Fabric API 0.168.0 and Loader 0.20.1, the suite's pin."
+      "Runs on Minecraft 26.4."
     ],
     "1.0.8": [
-      "Logs through the mod's SLF4J logger, as the rest of the suite does, rather than printing to stdout.",
       "Describes itself in one short line of what it adds, the picker included."
     ],
     "1.0.7": [
@@ -27,9 +23,6 @@
     ],
     "1.0.5": [
       "Players pick their own skin with /skin: a face grid to search, or any account by name."
-    ],
-    "1.0.4": [
-      "Drop changelog notes for changes nothing in the game shows."
     ],
     "1.0.1": [
       "The two settings on the mods screen are named the way they read.",
