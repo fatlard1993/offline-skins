@@ -8,9 +8,6 @@
     "1.0.10": [
       "Runs on Minecraft 26.4."
     ],
-    "1.0.8": [
-      "Describes itself in one short line of what it adds, the picker included."
-    ],
     "1.0.7": [
       "The Skin button shows a leather chestplate, since a head on a button means picking somebody.",
       "The skin picker searches every word typed, in any order, online as on the server.",
