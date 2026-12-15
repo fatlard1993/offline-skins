@@ -16,7 +16,7 @@
       "Describes itself in one short line of what it adds, the picker included."
     ],
     "1.0.7": [
-      "Skin wears a leather chestplate: a head on a button means pick somebody.",
+      "The Skin button shows a leather chestplate, since a head on a button means picking somebody.",
       "The skin picker searches every word typed, in any order, online as on the server.",
       "The skin picker's page line steps through Searching... while a search is online."
     ],
