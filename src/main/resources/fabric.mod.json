@@ -3,7 +3,7 @@
   "id": "offline-skins-justfatlard",
   "version": "${version}",
   "name": "Offline Skins",
-  "description": "Offline-mode players get a skin: a file on the server, their real one, or one they pick",
+  "description": "Wear a skin you pick, a file on the server, or the one your name owns, offline mode included",
   "authors": [
     "justfatlard"
   ],
