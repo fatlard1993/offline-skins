@@ -209,6 +209,7 @@ public final class SkinConfig {
 			caches.put(mode.name().toLowerCase(java.util.Locale.ROOT), mode.name().charAt(0) + mode.name().substring(1).toLowerCase(java.util.Locale.ROOT));
 		}
 		group.choice("cache", "Keep fetched skins", caches, "forever")
+			.describe("Forever keeps them on disk, so the server or world starting again fetches nothing; Session until the player leaves")
 			.backedBy(player -> cache().name().toLowerCase(java.util.Locale.ROOT),
 				(player, v) -> setCache(Cache.valueOf(v.toUpperCase(java.util.Locale.ROOT))));
 		group.toggle("playerChoice", "Players pick their skin", true)
