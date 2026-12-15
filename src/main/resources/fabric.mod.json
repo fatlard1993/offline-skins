@@ -8,7 +8,8 @@
     "justfatlard"
   ],
   "contact": {
-    "sources": "https://github.com/fatlard1993/offline-skins"
+    "sources": "https://github.com/fatlard1993/offline-skins",
+    "issues": "https://github.com/fatlard1993/offline-skins/issues"
   },
   "license": "MIT",
   "icon": "assets/offline-skins-justfatlard/icon.png",
