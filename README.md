@@ -1,5 +1,7 @@
 # Offline Skins
 
+<a href="https://fatlard1993.github.io/ender-index/mod/github/fatlard1993/offline-skins"><img src="https://fatlard1993.github.io/ender-index/badge.svg" alt="Listed on ender index" height="20"></a>
+
 Wear the skin you want: one you pick with `/skin`, a PNG on the server named after you, or the skin your name really owns, fetched from Mojang.
 
 ## What This Mod Does
