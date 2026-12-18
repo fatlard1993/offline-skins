@@ -4,6 +4,8 @@
 
 Wear the skin you want: one you pick with `/skin`, a PNG on the server named after you, or the skin your name really owns, fetched from Mojang.
 
+![The skin picker /skin opens: a search box over a grid of skins shown as faces, each named, with a My own button at the top](screenshots/skin-picker.jpg)
+
 ## What this mod does
 
 An offline server mints its own UUIDs, so nobody's profile carries textures and everybody is Steve. When a player joins, this looks for a skin for their name and dresses them in it.
