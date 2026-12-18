@@ -4,7 +4,7 @@
 
 Wear the skin you want: one you pick with `/skin`, a PNG on the server named after you, or the skin your name really owns, fetched from Mojang.
 
-## What This Mod Does
+## What this mod does
 
 An offline server mints its own UUIDs, so nobody's profile carries textures and everybody is Steve. When a player joins, this looks for a skin for their name and dresses them in it.
 
@@ -14,7 +14,7 @@ An offline server mints its own UUIDs, so nobody's profile carries textures and 
 
 **A pick wins over a file named after the player.** It is the player's own decision about their own face.
 
-## Picking A Skin
+## Picking a skin
 
 | Command | What it does |
 |---------|--------------|
@@ -24,13 +24,13 @@ An offline server mints its own UUIDs, so nobody's profile carries textures and 
 | `/skin upload` | Wear your upload again. |
 | `/skin reset` | Go back to your own skin. Your upload is kept. |
 
-## Searching Online
+## Searching online
 
 A word typed in the picker is looked up in [MineSkin](https://mineskin.org)'s public gallery once typing pauses, and what it finds is shown after the server's own skins. Only skins somebody named are shown, and only those whose name holds the word: most of the gallery is unnamed, made by plugins. A search usually finds a handful, not hundreds.
 
 A skin is shown once however many times it was uploaded, and not at all when the server already has it: skins are compared by how they look, not by their file. Searches are remembered for ten minutes and their skins for longer, so typing the same word again asks nobody.
 
-## Bringing Your Own Skin
+## Bringing your own skin
 
 A link to any 64x64 skin PNG works: a skin site's download link, a Discord attachment, an image host. Old 64x32 skins work too, converted the way the game converts them. Slim or wide is read off the picture.
 
@@ -40,7 +40,7 @@ The server fetches the link, so it will only fetch from the public internet: a l
 
 ### Pandorical
 
-Offline Skins delivers the skin as an image through Pandorical's skin API, which is the only route that reaches a client's renderer with a server-supplied picture. Pandorical is required on the server: the server will not load this mod without it.
+Offline Skins delivers the skin as an image through Pandorical's skin API, which is the only route that reaches a client's renderer with a server-supplied picture. [Pandorical](https://github.com/fatlard1993/pandorical) is required on the server, beside [Fabric API](https://modrinth.com/mod/fabric-api): the server will not load this mod without them.
 
 **The Pandorical mod must be installed client-side** to see the skins. Without it the mod still runs and still finds the skins, but a connecting client has no way to receive them and sees the default skin, exactly as an offline server does without this mod.
 
@@ -85,7 +85,7 @@ An unrecognised value logs a warning and behaves as `forever`.
 
 Cached skins are written beside the skins folder, not inside it, in a folder named `<skins_directory>-cache`. A cached copy is not something anybody chose, and mixing the two would fill the admin's folder with faces nobody put there.
 
-### How A Skin Is Found
+### How a skin is found
 
 The name looked up is the one the player picked, or their own when they have not picked one. In this order, stopping at the first answer:
 
@@ -104,7 +104,7 @@ The log records each dressing and where the skin came from: `file`, `cache`, `mo
 
 ### Mods that do the same job
 
-SkinRestorer sets skins on the server too, with its own `/skin`. Each is listed as a conflict in this mod's manifest, so the loader says so at startup.
+SkinRestorer sets skins on the server too, with its own `/skin`. It is listed as a conflict in this mod's manifest, so the loader says so at startup.
 
 ### Development
 
