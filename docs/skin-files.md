@@ -15,3 +15,5 @@ Each skin shown in the picker is handed to every client once, under a UUID of it
 **A join never waits.** The file read and both Mojang round trips happen on one background thread. The player is in the world immediately and is dressed a moment later, when the answer comes back. If they have already left by then, nothing happens.
 
 **The picture travels, not a link.** A client resolves a profile's skin through authlib, which checks the texture URL against a list of domains it fetches from Mojang, so a server cannot point that mechanism at its own file no matter how it phrases the answer. This hands the client the PNG itself through Pandorical, and it does so for the Mojang case too: one route, one set of failures.
+
+**On the web map too.** With [Web Map](https://github.com/fatlard1993/web-map) on the server, each player on its page is shown by the face of the skin they wear here: the one they picked, or the one named after them, from the folder or the kept copy of their own.
