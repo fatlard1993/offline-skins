@@ -5,6 +5,9 @@
   ],
   "group": "Together",
   "versions": {
+    "1.0.15": [
+      "Everyone's chosen skins survive a full disk or a crash while they are being saved, which left the file empty."
+    ],
     "1.0.11": [
       "Names the mods that do the same job as conflicts, so the loader says so at startup, and the readme says why."
     ],
