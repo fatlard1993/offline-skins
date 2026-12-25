@@ -24,7 +24,7 @@
     "fabric-api": "${fabricApiVersion}",
     "minecraft": "${minecraftDependency}",
     "java": ">=25",
-    "pandorical": ">=15.22.2"
+    "pandorical": ">=15.25.0"
   },
   "conflicts": {
     "skinrestorer": "*"

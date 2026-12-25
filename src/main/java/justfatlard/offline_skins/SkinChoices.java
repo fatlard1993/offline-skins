@@ -1,12 +1,15 @@
 package justfatlard.offline_skins;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
 import java.util.Properties;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import justfatlard.pandorical.ConfigFiles;
 import net.fabricmc.loader.api.FabricLoader;
 
 /**
@@ -58,8 +61,12 @@ public final class SkinChoices {
 
 		Properties properties = new Properties();
 		CHOSEN.forEach((id, chosen) -> properties.setProperty(id.toString(), chosen));
-		try (var out = Files.newOutputStream(path())) {
-			properties.store(out, "Offline Skins: the skin each player picked with /skin, by UUID");
+		try {
+			// Through bytes: a properties file is read back as Latin-1, with the rest escaped, and only
+			// storing to a stream escapes.
+			var bytes = new ByteArrayOutputStream();
+			properties.store(bytes, "Offline Skins: the skin each player picked with /skin, by UUID");
+			ConfigFiles.write(path(), bytes.toString(StandardCharsets.ISO_8859_1));
 		} catch (IOException e) {
 			Main.LOGGER.warn("Could not write {}", FILE, e);
 		}

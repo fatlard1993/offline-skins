@@ -13,6 +13,7 @@ import justfatlard.pandorical.api.PandoricalApi;
 import justfatlard.pandorical.gametest.Smoke;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.loader.api.FabricLoader;
 
 /**
  * A player opens the picker, wears a skin from the folder by name, wears their own upload, and
@@ -46,6 +47,29 @@ public final class SkinPick implements FabricClientGameTest {
 			session.waitTicks(20);
 			String worn = choice(session);
 			if (!"Tester".equals(worn)) throw new AssertionError("wearing Tester left the choice at " + worn);
+
+			// A second name for the file as it was keeps what it held: writing into it instead would
+			// empty it first, and a full disk then leaves nobody's choice in it.
+			session.onServer(server -> {
+				Path choices = FabricLoader.getInstance().getConfigDir().resolve("offline-skins-choices.properties");
+				Path before = choices.resolveSibling("offline-skins-choices.before");
+				java.util.UUID someone = new java.util.UUID(1, 2);
+				try {
+					Files.deleteIfExists(before);
+					Files.createLink(before, choices);
+					String held = Files.readString(before);
+					SkinChoices.set(someone, "J\u00f8rgen \u6f22");
+					if (Files.readString(choices).equals(held)) throw new AssertionError("nothing was saved, so nothing here is tested");
+					if (!Files.readString(before).equals(held)) throw new AssertionError("the choices were saved by writing into the only copy of them");
+					Files.delete(before);
+				} catch (java.io.IOException e) {
+					throw new AssertionError(e);
+				}
+				SkinChoices.load();
+				String read = SkinChoices.of(someone);
+				if (!"J\u00f8rgen \u6f22".equals(read)) throw new AssertionError("a name with other letters was read back as " + read);
+				SkinChoices.set(someone, null);
+			});
 
 			session.command("/skin wear no_such_file_here");
 			session.waitTicks(20);
