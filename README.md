@@ -29,7 +29,7 @@ An offline server mints its own UUIDs, so nobody's profile carries textures and 
 
 Offline Skins delivers the skin as an image through Pandorical's skin API, which is the only route that reaches a client's renderer with a server-supplied picture. [Pandorical](https://github.com/fatlard1993/pandorical) is required on the server, beside [Fabric API](https://modrinth.com/mod/fabric-api): the server will not load this mod without them.
 
-**The Pandorical mod must be installed client-side** to see the skins. Without it the mod still runs and still finds the skins, but a connecting client has no way to receive them and sees the default skin, exactly as an offline server does without this mod.
+Players need Pandorical on their own game as well: a server running it turns away a Java game without it. It is how the skins reach them.
 
 ### Skin files
 

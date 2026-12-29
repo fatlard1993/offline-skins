@@ -5,7 +5,7 @@
 | Command | What it does |
 |---------|--------------|
 | `/skin` | Open the picker. Also on the server's action menu, as "Skin". |
-| `/skin wear <name>` | Wear the skin of that name: a file in the folders, or that account's. Works without Pandorical on the client, for the players who have it to see. |
+| `/skin wear <name>` | Wear the skin of that name: a file in the folders, or that account's. |
 | `/skin link <url>` | Wear the skin PNG at that link. It is kept as your upload, replacing any earlier one. |
 | `/skin upload` | Wear your upload again. |
 | `/skin reset` | Go back to your own skin. Your upload is kept. |
