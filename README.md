@@ -14,6 +14,8 @@ An offline server mints its own UUIDs, so nobody's profile carries textures and 
 
 **Players can pick their own.** `/skin` opens a picker: every skin the server's folders hold, as faces, searched by typing part of a name and worn with a click. A link to any skin PNG works too. "My own" goes back to the skin their name owns, whenever they like.
 
+**A skin changed at Mojang is a command away.** `/skin refresh`, or **Refresh skin** on the action menu, fetches it again.
+
 **A pick wins over a file named after the player.** It is the player's own decision about their own face.
 
 ## Learn more

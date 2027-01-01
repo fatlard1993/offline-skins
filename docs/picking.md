@@ -8,6 +8,7 @@
 | `/skin wear <name>` | Wear the skin of that name: a file in the folders, or that account's. |
 | `/skin link <url>` | Wear the skin PNG at that link. It is kept as your upload, replacing any earlier one. |
 | `/skin upload` | Wear your upload again. |
+| `/skin refresh` | Fetch your skin from Mojang again, after changing it at minecraft.net or in the launcher. Also on the server's action menu, as "Refresh skin". Once a minute at most. |
 | `/skin reset` | Go back to your own skin. Your upload is kept. |
 
 ## Searching online

@@ -13,7 +13,7 @@
 
 `skin_cache` takes one of three values:
 
-- **`forever`**: written to disk and never fetched twice, across restarts too. Costs a few KB per player, kept indefinitely. Also the only setting under which a player's head keeps their face after they leave: every cached skin is handed out at startup, owner present or not.
+- **`forever`**: written to disk and not fetched again, across restarts too, until the player asks with `/skin refresh`. Costs a few KB per player, kept indefinitely. Also the only setting under which a player's head keeps their face after they leave: every cached skin is handed out at startup, owner present or not.
 - **`session`**: kept in memory only while the player is connected, and dropped when they leave. Costs one fetch per join.
 - **`off`**: fetched every time. For testing.
 

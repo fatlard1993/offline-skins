@@ -139,6 +139,36 @@ public class Main implements ModInitializer {
 		});
 	}
 
+	/** What came of asking Mojang again. */
+	public enum Refreshed { WORN, KEPT_FOR_LATER, FILE_WINS, NOTHING_CAME }
+
+	/**
+	 * Ask Mojang again for the account whose skin this player wears, or for their own name's while
+	 * they wear an upload or a find, and keep and wear what it says now. The skin kept before goes
+	 * only once there is another to take its place.
+	 *
+	 * @param done told on the server thread what came of it
+	 */
+	static void refresh(ServerPlayer player, java.util.function.Consumer<Refreshed> done) {
+		String own = player.getGameProfile().name();
+		java.util.UUID id = player.getUUID();
+		String chosen = SkinChoices.of(id);
+		boolean wearsAnAccounts = chosen == null || !SkinUploads.isChoice(chosen) && !OnlineSkins.isChoice(chosen);
+		String target = chosen != null && wearsAnAccounts ? chosen : own;
+		MinecraftServer server = player.level().getServer();
+
+		LOOKUP.execute(() -> {
+			boolean file = SkinSource.fromFile(target) != null;
+			Found found = file ? null : fetch(id, target);
+			server.execute(() -> {
+				if (found != null && wearsAnAccounts && !player.hasDisconnected()) wear(server, player, found, true);
+				if (found != null) LOGGER.info("{} asked Mojang again for {}{}", own, shown(target), found.skin().slim() ? " (slim)" : "");
+				done.accept(file ? Refreshed.FILE_WINS : found == null ? Refreshed.NOTHING_CAME
+					: wearsAnAccounts ? Refreshed.WORN : Refreshed.KEPT_FOR_LATER);
+			});
+		});
+	}
+
 	/**
 	 * The skin {@code target} owns, for this player to wear, or null when there is none to be had.
 	 * On the lookup thread only.
@@ -160,8 +190,12 @@ public class Main implements ModInitializer {
 		skin = SkinSource.fromCache(target);
 		if (skin != null) return valid(skin, "cache");
 
-		if (!SkinConfig.mojangFallback()) return null;
-		skin = SkinSource.fromMojang(target);
+		return SkinConfig.mojangFallback() ? fetch(wearer, target) : null;
+	}
+
+	/** The skin this account owns now, kept as the cache setting says, or null when none came. On the lookup thread only. */
+	private static Found fetch(java.util.UUID wearer, String target) {
+		SkinSource.Skin skin = SkinSource.fromMojang(target);
 		Found found = valid(skin, "mojang");
 		if (found == null) return null;
 

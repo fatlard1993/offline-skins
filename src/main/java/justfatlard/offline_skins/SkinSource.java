@@ -12,6 +12,7 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.util.Base64;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Stream;
@@ -45,10 +46,14 @@ public final class SkinSource {
 		.followRedirects(HttpClient.Redirect.NORMAL)
 		.build();
 
-	private static final String NAME_TO_PROFILE =
-		"https://api.mojang.com/users/profiles/minecraft/";
-	private static final String PROFILE_TEXTURES =
-		"https://sessionserver.mojang.com/session/minecraft/profile/";
+	private static volatile String nameToProfile = "https://api.mojang.com/users/profiles/minecraft/";
+	private static volatile String profileTextures = "https://sessionserver.mojang.com/session/minecraft/profile/";
+
+	/** For the tests: somewhere of their own to ask, answering as Mojang does. */
+	public static void askInstead(String names, String profiles) {
+		nameToProfile = names;
+		profileTextures = profiles;
+	}
 
 	/**
 	 * The skin file for this player, or null when there is none.
@@ -80,7 +85,14 @@ public final class SkinSource {
 			Files.createDirectories(dir);
 			// Named as the player is, not lowercased: on an offline server the name's own case is
 			// what their UUID is made from, and this file is read back as a name after a restart.
-			Files.write(dir.resolve(playerName + (skin.slim() ? ".slim.png" : ".png")), skin.png());
+			Path kept = dir.resolve(playerName + (skin.slim() ? ".slim.png" : ".png"));
+			Files.write(kept, skin.png());
+			// One skin to a name: an account that went from wide to slim would leave both, and either might be read back.
+			List<Path> was;
+			try (Stream<Path> files = Files.list(dir)) {
+				was = files.filter(file -> !file.equals(kept) && isNamed(file, playerName)).toList();
+			}
+			for (Path old : was) Files.deleteIfExists(old);
 		} catch (IOException e) {
 			Main.LOGGER.warn("Could not cache the skin for {}", playerName, e);
 		}
@@ -129,6 +141,11 @@ public final class SkinSource {
 		return known;
 	}
 
+	private static boolean isNamed(Path file, String playerName) {
+		String name = file.getFileName().toString();
+		return name.equalsIgnoreCase(playerName + ".png") || name.equalsIgnoreCase(playerName + ".slim.png");
+	}
+
 	private static Skin readFrom(Path dir, String playerName) {
 		if (!Files.isDirectory(dir)) return null;
 
@@ -159,10 +176,10 @@ public final class SkinSource {
 	public static Skin fromMojang(String playerName) {
 		if (!isAccountName(playerName)) return null;
 		try {
-			JsonObject profile = getJson(NAME_TO_PROFILE + playerName);
+			JsonObject profile = getJson(nameToProfile + playerName);
 			if (profile == null || !profile.has("id")) return null;
 
-			JsonObject full = getJson(PROFILE_TEXTURES + profile.get("id").getAsString());
+			JsonObject full = getJson(profileTextures + profile.get("id").getAsString());
 			if (full == null || !full.has("properties")) return null;
 
 			for (var element : full.getAsJsonArray("properties")) {

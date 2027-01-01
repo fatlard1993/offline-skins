@@ -121,9 +121,13 @@ public final class SkinPicker {
 		ScreenApi screens = PandoricalApi.screens();
 		screens.onActionFallback(TYPE, SkinPicker::pressed);
 		screens.onClose(TYPE, player -> OPEN.remove(player.getUUID()));
+		// The next world played counts its ticks from nothing, and would hold them to this one's.
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(server -> REFRESHED.clear());
 
 		CommandRegistrationCallback.EVENT.register((dispatcher, registry, environment) -> commands(dispatcher));
 		PandoricalApi.actionMenus().suggestButton(ActionMenuApi.Button.runs("minecraft:leather_chestplate", "Skin", "skin"));
+		PandoricalApi.actionMenus().suggestButton(ActionMenuApi.Button.runs("minecraft:ender_eye", "Refresh skin", "skin refresh"));
+		PandoricalApi.commandHelp().describe("/skin refresh", "Changed your skin at minecraft.net? Fetch the new one.");
 		PandoricalApi.commandHelp().describe("/skin", "Pick the skin you wear, from the server's or any account's.");
 		PandoricalApi.commandHelp().describe("/skin wear <name>", "Wear the skin of that name: a file on the server, or the account's.");
 		PandoricalApi.commandHelp().describe("/skin link <url>", "Wear the skin PNG at that link, kept as your upload.");
@@ -167,12 +171,48 @@ public final class SkinPicker {
 						? "You are wearing your upload" : "You have no upload yet. /skin link <url> brings one"));
 					return 1;
 				}))
+			.then(Commands.literal("refresh")
+				.executes(context -> {
+					refresh(context.getSource().getPlayerOrException());
+					return 1;
+				}))
 			.then(Commands.literal("reset")
 				.executes(context -> {
 					ServerPlayer player = context.getSource().getPlayerOrException();
 					if (allowed(player)) switchTo(player, null, ok -> say(player, "You are wearing your own skin"));
 					return 1;
 				})));
+	}
+
+	/** Mojang answers for one account about once a minute, and gives the old skin in between. */
+	private static final int REFRESH_REST = 20 * 60;
+	private static final Map<UUID, Integer> REFRESHED = new ConcurrentHashMap<>();
+
+	/** Open to everyone, whether or not this server lets players pick: it is their own skin, and only brought up to date. */
+	private static void refresh(ServerPlayer player) {
+		if (!SkinConfig.mojangFallback()) {
+			say(player, "This server does not fetch skins from Mojang");
+			return;
+		}
+		UUID id = player.getUUID();
+		int now = player.level().getServer().getTickCount();
+		Integer last = REFRESHED.get(id);
+		if (last != null && now >= last && now - last < REFRESH_REST) {
+			say(player, "Your skin was fetched just now. Try again in " + (REFRESH_REST - now + last + 19) / 20 + " seconds");
+			return;
+		}
+		if (!BUSY.add(id)) return;
+		REFRESHED.put(id, now);
+		say(player, "Asking Mojang for your skin...");
+		Main.refresh(player, came -> {
+			BUSY.remove(id);
+			say(player, switch (came) {
+				case WORN -> "You are wearing the skin Mojang has now";
+				case KEPT_FOR_LATER -> "Your own skin is up to date. You are still wearing the one you picked; /skin reset goes back to your own";
+				case FILE_WINS -> "That skin is a file kept on this server, not Mojang's. Ask whoever runs the server to change it";
+				case NOTHING_CAME -> "No skin came from Mojang, so you keep the one you have. Try again in a minute";
+			});
+		});
 	}
 
 	private static boolean allowed(ServerPlayer player) {
