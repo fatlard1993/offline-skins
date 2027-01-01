@@ -5,6 +5,9 @@
   ],
   "group": "Together",
   "versions": {
+    "1.0.16": [
+      "/skin refresh, and a Refresh skin button for the action menu: fetch your skin again after you changed it at Mojang."
+    ],
     "1.0.15": [
       "Everyone's chosen skins survive a full disk or a crash while they are being saved, which left the file empty."
     ],
